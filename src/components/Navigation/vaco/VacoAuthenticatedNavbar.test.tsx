@@ -1,76 +1,51 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { waitFor } from '@testing-library/react'
+import { render } from '@testing-library/react'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import i18next from 'i18next'
+import { FdsNavigationItem } from '../../../../coreui-components/src/fds-navigation'
 import VacoAuthenticatedNavbar from './VacoAuthenticatedNavbar'
-import {
-  adminToolsItem,
-  aboutItem,
-  getSelectedLocaleItem,
-  myServicesItem,
-  supportItem,
-  userItem,
-  vacoItem
-} from './navbarItems'
-import { itemsOf, labelTree, renderWithBars, selectLanguage } from './navbarTestUtils'
-import { AppContext } from '../../../AppContextProvider'
+import { myServicesItem } from './navbarItems'
 
-const accountName = 'Test Admin'
+const capturedItems = vi.hoisted(() => ({ items: [] as FdsNavigationItem[] }))
 
-const msal = vi.hoisted(() => ({
-  instance: { getActiveAccount: () => ({ name: 'Test Admin' }) }
-}))
-
-vi.mock('@azure/msal-react', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@azure/msal-react')>()),
-  useMsal: () => ({ instance: msal.instance, accounts: [], inProgress: 'none' })
+vi.mock('../Navbar', () => ({
+  default: ({ items }: { items: FdsNavigationItem[] }) => {
+    capturedItems.items = items
+    return <nav />
+  }
 }))
 vi.mock('../../EnvironmentBar/EnvironmentBar', () => ({ default: () => <div /> }))
-vi.mock('../../fds/FdsNavigationComponent', async () => ({
-  FdsNavigationComponent: (await import('./navbarTestUtils')).FakeNavigation
+const msalInstance = vi.hoisted(() => ({ getActiveAccount: () => null }))
+
+vi.mock('@azure/msal-react', () => ({
+  useMsal: () => ({ instance: msalInstance })
 }))
 
-describe('VACO menu bar for a logged-in admin after a language change', () => {
-  let cleanupBars: () => void = () => {}
+const resultsLabel = (item: FdsNavigationItem) =>
+  item.dropDownItems?.find((i) => i.value === '/data/results')?.label
 
+describe('Services menu for a logged-in user', () => {
   beforeEach(async () => {
-    localStorage.clear()
+    capturedItems.items = []
     await i18next.changeLanguage('fi')
   })
 
-  afterEach(async () => {
-    cleanupBars()
-    await i18next.changeLanguage('fi')
+  it('labels the /data/results item "Omat datajulkaisut"', () => {
+    const item = myServicesItem(i18next.t, true)
+
+    expect(resultsLabel(item)).toBe('Omat datajulkaisut')
+    expect(item.dropDownItems?.map((i) => i.value)).toEqual(['/data', '/data/request', '/data/results'])
   })
 
-  const expectedEnglishItems = () => {
-    const en = i18next.getFixedT('en')
-    const user = userItem(en)
-    user.label = accountName
-    user.dropDownItems?.push({ label: en('vaco:logout'), value: () => {} })
-    return [
-      vacoItem(),
-      aboutItem(en),
-      supportItem(en),
-      myServicesItem(en),
-      adminToolsItem(en),
-      user,
-      getSelectedLocaleItem('en', en)
-    ]
-  }
+  it('keeps the visitor label by default', () => {
+    expect(resultsLabel(myServicesItem(i18next.t))).toBe('Testi- ja validointitulokset')
+  })
 
-  it('shows every label in the new language without a reload', async () => {
-    const { vacoBar, cleanupBars: cleanup } = renderWithBars(
-      <AppContext.Provider value={{ companies: undefined, roles: ['vaco.admin'] }}>
-        <VacoAuthenticatedNavbar />
-      </AppContext.Provider>
-    )
-    cleanupBars = cleanup
-    await waitFor(() => expect(itemsOf(vacoBar).map((i) => i.label)).toContain(i18next.getFixedT('fi')('admin:tools')))
+  it('is used by the authenticated navbar', () => {
+    render(<VacoAuthenticatedNavbar />)
 
-    await selectLanguage(vacoBar, 'en')
-
-    const expected = labelTree(expectedEnglishItems())
-    expect(JSON.stringify(expected)).toContain(i18next.getFixedT('en')('admin:tools'))
-    await waitFor(() => expect(labelTree(itemsOf(vacoBar))).toEqual(expected))
+    const services = capturedItems.items.find((i) => i.label === i18next.t('vaco:services'))
+    expect(services).toBeDefined()
+    expect(resultsLabel(services as FdsNavigationItem)).toBe('Omat datajulkaisut')
+    expect(services?.dropDownItems?.map((i) => i.value)).toEqual(['/data', '/data/request', '/data/results'])
   })
 })

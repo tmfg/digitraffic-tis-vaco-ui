@@ -30,7 +30,7 @@ const VacoAuthenticatedNavbar = () => {
   // A 't' function translates to the language of the render that created it,
   // so the items are built again from the current 't' when the language changes.
   const navbarItems: FdsNavigationItem[] = useMemo(() => {
-    const items: FdsNavigationItem[] = [vacoItem(), aboutItem(t), supportItem(t), myServicesItem(t)]
+    const items: FdsNavigationItem[] = [vacoItem(), aboutItem(t), supportItem(t), myServicesItem(t, true)]
     if (hasAdminRole || hasCompanyAdminRole) {
       items.push(adminToolsItem(t))
     }
