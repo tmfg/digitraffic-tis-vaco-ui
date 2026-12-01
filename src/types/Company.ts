@@ -18,6 +18,7 @@ export interface Company {
 export interface CompaniesResource {
   data: {
     companies: Company[]
+    roles?: string[]
   }
 }
 

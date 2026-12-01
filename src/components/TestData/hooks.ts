@@ -3,6 +3,7 @@ import { getHeaders, HttpClient } from '../../HttpClient'
 import { RulesetResource, RulesetType } from '../../types/Ruleset'
 import { parseJwt } from '../../util/jwt'
 import { useMsal } from '@azure/msal-react'
+import { useAuthProfile } from '../../hooks/auth'
 import { getUniqueValues } from '../../util/array'
 
 export const useCompanyRulesFetch = (
@@ -74,23 +75,25 @@ export const useRulesForFormat = (selectedFormat: string | undefined, availableR
 
 export const useUserEmail = (accessToken: string | null) => {
   const { instance } = useMsal()
+  const profile = useAuthProfile()
   const [email, setEmail] = useState<string>('')
 
   useEffect(() => {
     if (!accessToken) {
       return
     }
-    // Set email from token's claim or if not found - from account's username
+    // Set email from the profile or the token's claim, or if not found, from account's username
     const jwtObject = parseJwt(accessToken)
-    if (jwtObject && jwtObject.email) {
-      setEmail(jwtObject.email)
+    const claimEmail = profile?.email ?? jwtObject?.email
+    if (claimEmail) {
+      setEmail(claimEmail)
     } else {
-      const account = instance.getActiveAccount()
-      if (account && account.username && account.username.includes('@') && !account.username.startsWith('@')) {
-        setEmail(account.username)
+      const username = profile?.username ?? instance.getActiveAccount()?.username
+      if (username?.includes('@') && !username.startsWith('@')) {
+        setEmail(username)
       }
     }
-  }, [accessToken, instance])
+  }, [accessToken, instance, profile])
 
   return [email] as const
 }

@@ -1,7 +1,7 @@
 import { entryStatusConfig, InputFormatConfig, taskStatusConfig, useStatisticsFetch } from './hooks.ts'
 import { useAcquireToken } from '../../../hooks/auth.ts'
 import { useTranslation } from 'react-i18next'
-import { AuthenticatedTemplate } from '@azure/msal-react'
+import { AuthenticatedTemplate } from '../../../auth/AuthTemplates'
 import Table, { HeaderItem, TableItem } from '../../../components/Common/Table/Table.tsx'
 import { useEffect, useState } from 'react'
 import { StatusStatistics } from '../../../types/Statistics.ts'

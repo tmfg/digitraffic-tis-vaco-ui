@@ -1,4 +1,4 @@
-import { AuthenticatedTemplate, UnauthenticatedTemplate } from '@azure/msal-react'
+import { AuthenticatedTemplate, UnauthenticatedTemplate } from '../../../auth/AuthTemplates'
 import AuthRequiredPage from '../../Error/AuthRequiredPage'
 import { useTranslation } from 'react-i18next'
 import { useEffect, useRef, useState } from 'react'

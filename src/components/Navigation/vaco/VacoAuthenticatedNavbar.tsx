@@ -3,7 +3,7 @@ import Navbar from '../Navbar'
 import { FdsNavigationItem } from '../../../../coreui-components/src/fds-navigation'
 import { useMsal } from '@azure/msal-react'
 import { useContext, useMemo } from 'react'
-import { logout } from '../../../hooks/auth'
+import { logout, useAuthProfile } from '../../../hooks/auth'
 import {
   aboutItem,
   getSelectedLocaleItem,
@@ -20,6 +20,8 @@ import EnvironmentBar from '../../EnvironmentBar/EnvironmentBar'
 
 const VacoAuthenticatedNavbar = () => {
   const { instance } = useMsal()
+  const profile = useAuthProfile()
+  const profileLabel = profile ? (profile.name ?? profile.username ?? '') : undefined
   const { i18n, t } = useTranslation()
   const appContext: AppContextType = useContext(AppContext)
   const selectedLocaleCode = i18n.resolvedLanguage || i18n.language
@@ -34,10 +36,9 @@ const VacoAuthenticatedNavbar = () => {
     if (hasAdminRole || hasCompanyAdminRole) {
       items.push(adminToolsItem(t))
     }
-    const account = instance.getActiveAccount()
-    if (account) {
+    if (profileLabel !== undefined) {
       const user: FdsNavigationItem = userItem(t)
-      user.label = account.name as string
+      user.label = profileLabel
       user.dropDownItems?.push({
         label: t('vaco:logout'),
         value: () => {
@@ -48,7 +49,7 @@ const VacoAuthenticatedNavbar = () => {
     }
     items.push(getSelectedLocaleItem(selectedLocaleCode, t))
     return items
-  }, [hasAdminRole, hasCompanyAdminRole, instance, t, selectedLocaleCode])
+  }, [hasAdminRole, hasCompanyAdminRole, instance, profileLabel, t, selectedLocaleCode])
 
   return (
     <>

@@ -1,8 +1,7 @@
-import { useMsal } from '@azure/msal-react'
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { Company, CompaniesResource } from '../../types/Company'
-import { AccountInfo } from '@azure/msal-browser'
-import { useAcquireToken } from '../../hooks/auth'
+import { useAcquireToken, useAuthProfile } from '../../hooks/auth'
+import { AppContext } from '../../AppContextProvider'
 import { getHeaders, HttpClient } from '../../HttpClient'
 import KeyValuePairs, { KeyValuePairItem, KeyValuePairVariant } from '../Common/KeyValuePairs/KeyValuePairs'
 import { useTranslation } from 'react-i18next'
@@ -14,22 +13,12 @@ import './_UserInfo.scss'
 const UserInfo = () => {
   const { t } = useTranslation()
   const [accessToken] = useAcquireToken()
-  const { instance } = useMsal()
+  const account = useAuthProfile()
+  const { roles } = useContext(AppContext)
   const [companies, setCompanies] = useState<Company[] | undefined>(undefined)
-  const [account, setAccount] = useState<AccountInfo | undefined>(undefined)
   const [accountInfo, setAccountInfo] = useState<KeyValuePairItem[]>([])
   const [tokenInfo, setTokenInfo] = useState<KeyValuePairItem[]>([])
   const [companyInfo, setCompanyInfo] = useState<KeyValuePairItem[]>([])
-
-  useEffect(() => {
-    if (instance) {
-      const account = instance.getActiveAccount()
-      if (account) {
-        setAccount(account)
-      }
-    }
-    return () => {}
-  }, [instance])
 
   useEffect(() => {
     let ignore = false
@@ -68,18 +57,16 @@ const UserInfo = () => {
     }
     if (accessToken) {
       const jwtObject = parseJwt(accessToken)
-      if (jwtObject) {
-        setTokenInfo([
-          {
-            label: t('user:email'),
-            value: jwtObject.email
-          },
-          {
-            label: t('user:roles'),
-            value: jwtObject.roles ? jwtObject.roles.map((role) => <div>{role}</div>) : '-'
-          }
-        ])
-      }
+      setTokenInfo([
+        {
+          label: t('user:email'),
+          value: account?.email ?? jwtObject?.email
+        },
+        {
+          label: t('user:roles'),
+          value: roles ? roles.map((role) => <div key={role}>{role}</div>) : '-'
+        }
+      ])
     }
     if (companies) {
       setCompanyInfo([
@@ -100,7 +87,7 @@ const UserInfo = () => {
         }
       ])
     }
-  }, [account, accessToken, companies, t])
+  }, [account, accessToken, companies, roles, t])
 
   return (
     <div style={{ marginTop: '2.5rem' }}>

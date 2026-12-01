@@ -1,6 +1,5 @@
 import {
   AccountInfo,
-  AuthenticationResult,
   BrowserAuthError,
   InteractionRequiredAuthError,
   InteractionStatus,
@@ -9,18 +8,43 @@ import {
 import { loginRequest, tokenRequest } from '../authConfig'
 import { Bootstrap } from '../types/Bootstrap'
 import { useIsAuthenticated, useMsal } from '@azure/msal-react'
-import { useEffect, useState } from 'react'
+import { AuthContext } from 'react-oidc-context'
+import { useContext, useEffect, useState } from 'react'
+import { getTrivoreUserManager } from '../auth/trivoreConfig'
 
 let bootstrap: Bootstrap
 export function initializeBootstrap(b: Bootstrap) {
   bootstrap = b
 }
 
+export const isTrivoreLogin = (): boolean => bootstrap?.authProvider === 'trivore'
+
+/** The signed-in user of the Trivore login, or undefined for a visitor and for an expired session. */
+const getTrivoreUser = async () => {
+  const user = await getTrivoreUserManager()?.getUser()
+  return user && !user.expired ? user : undefined
+}
+
+/**
+ * Whether a user has signed in. A visitor needs no token for the open endpoints.
+ */
+export const hasSession = async (msalInstance: IPublicClientApplication): Promise<boolean> => {
+  if (isTrivoreLogin()) {
+    return (await getTrivoreUser()) !== undefined
+  }
+  return msalInstance.getActiveAccount() !== null
+}
+
 /* istanbul ignore next 56 -- @preserve */
-export const acquireToken = (
+export const acquireToken = async (
   msalInstance: IPublicClientApplication,
   inProgress: InteractionStatus
-): Promise<AuthenticationResult | void> => {
+): Promise<{ accessToken: string } | void> => {
+  if (isTrivoreLogin()) {
+    // The Trivore client has no refresh token. An expired session shows the logged-out state.
+    const user = await getTrivoreUser()
+    return user ? { accessToken: user.access_token } : undefined
+  }
   const account: AccountInfo | null = msalInstance.getActiveAccount()
   if (!account) {
     // Here could have been an attempt to login,
@@ -46,11 +70,22 @@ export const acquireToken = (
 
 /* istanbul ignore next 56 -- @preserve */
 export const login = (msalInstance: IPublicClientApplication) => {
+  if (isTrivoreLogin()) {
+    return getTrivoreUserManager()?.signinRedirect()
+  }
   return msalInstance.loginRedirect(loginRequest(bootstrap.clientId))
 }
 
 /* istanbul ignore next 56 -- @preserve */
 export const logout = (msalInstance: IPublicClientApplication) => {
+  if (isTrivoreLogin()) {
+    getTrivoreUserManager()
+      ?.signoutRedirect()
+      .catch((error) => {
+        console.error(error)
+      })
+    return
+  }
   const activeAccount = msalInstance.getActiveAccount()
   if (activeAccount) {
     const logoutRequest = {
@@ -70,13 +105,66 @@ export const isUserInTransition = (status: InteractionStatus) => {
   )
 }
 
+export type AuthState = {
+  isAuthenticated: boolean
+  /** True while a redirect or a callback is in progress. */
+  inTransition: boolean
+  /** True when the sign-in state is settled, so a page may fetch. */
+  ready: boolean
+}
+
+/**
+ * Provider-neutral sign-in state. The Trivore provider supplies the OIDC context. Without it the state comes from MSAL.
+ * Every hook runs on every render, so the order of hooks never changes.
+ */
+export const useAuthState = (): AuthState => {
+  const { inProgress } = useMsal()
+  const msalAuthenticated = useIsAuthenticated()
+  const oidc = useContext(AuthContext)
+  if (oidc) {
+    return {
+      isAuthenticated: oidc.isAuthenticated,
+      inTransition: oidc.isLoading,
+      ready: !oidc.isLoading
+    }
+  }
+  return {
+    isAuthenticated: msalAuthenticated,
+    inTransition: isUserInTransition(inProgress),
+    ready: inProgress === InteractionStatus.None
+  }
+}
+
+export type AuthProfile = {
+  name?: string
+  username?: string
+  email?: string
+}
+
+/**
+ * Name, user name and email of the signed-in user. The email of an Entra user comes from the token, not from here.
+ */
+export const useAuthProfile = (): AuthProfile | undefined => {
+  const { instance } = useMsal()
+  const oidc = useContext(AuthContext)
+  if (oidc) {
+    const profile = oidc.user?.profile
+    if (!profile) {
+      return undefined
+    }
+    return { name: profile.name, username: profile.preferred_username, email: profile.email }
+  }
+  const account = instance.getActiveAccount()
+  return account ? { name: account.name, username: account.username } : undefined
+}
+
 export const useAcquireToken = () => {
   const { instance, inProgress } = useMsal()
-  const isAuthenticated = useIsAuthenticated()
+  const { isAuthenticated, ready } = useAuthState()
   const [accessToken, setAccessToken] = useState<string | null>(null)
 
   useEffect(() => {
-    if (inProgress === InteractionStatus.None && isAuthenticated && !accessToken) {
+    if (ready && isAuthenticated && !accessToken) {
       acquireToken(instance, inProgress).then(
         (tokenResult) => {
           if (!tokenResult) {
@@ -91,7 +179,8 @@ export const useAcquireToken = () => {
         }
       )
     }
-  }, [accessToken, inProgress, instance, isAuthenticated])
+  }, [accessToken, ready, inProgress, instance, isAuthenticated])
 
   return [accessToken]
 }
+

@@ -4,7 +4,12 @@ export interface Bootstrap {
   tenantId: string
   clientId: string
   buildInfo: string
+  authProvider?: AuthProviderName
+  trivoreAuthority?: string
+  trivoreClientId?: string
 }
+
+export type AuthProviderName = 'entra' | 'trivore'
 
 export enum Environment {
   Local = 'local',

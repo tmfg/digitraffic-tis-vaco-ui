@@ -344,7 +344,11 @@ export const sv = {
     username: 'Användarnamn',
     email: 'E-post',
     roles: 'Roller',
-    companies: 'Företag'
+    companies: 'Företag',
+    noAccess: {
+      title: 'Ingen åtkomst till VACO',
+      description: 'Ditt konto har ingen åtkomst till VACO. Kontakta administratören, eller logga ut och använd ett annat konto.'
+    }
   },
   service: {
     buildInfo: 'Build'

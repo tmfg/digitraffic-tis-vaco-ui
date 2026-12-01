@@ -345,7 +345,12 @@ export const fi = {
     username: 'Käyttäjätunnus',
     email: 'Sähköpostiosoite',
     roles: 'Roolit',
-    companies: 'Yritykset'
+    companies: 'Yritykset',
+    noAccess: {
+      title: 'Ei pääsyä VACOon',
+      description:
+        'Tililläsi ei ole pääsyä VACOon. Ota yhteys ylläpitäjään tai kirjaudu ulos ja käytä toista tiliä.'
+    }
   },
   service: {
     buildInfo: 'Koontipaketti'

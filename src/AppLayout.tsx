@@ -1,20 +1,27 @@
 import { Outlet } from 'react-router-dom'
 import FintrafficNavbar from './components/Navigation/FintrafficNavbar'
 import Footer from './components/Footer/Footer'
-import { useIsAuthenticated, useMsal } from '@azure/msal-react'
 import VacoAuthenticatedNavbar from './components/Navigation/vaco/VacoAuthenticatedNavbar'
 import VacoLandingNavbar from './components/Navigation/vaco/VacoLandingNavbar'
-import { isUserInTransition } from './hooks/auth'
+import { useAuthState } from './hooks/auth'
 import RedirectingPage from './pages/RedirectingPage'
 import { useSearchParams } from 'react-router-dom'
-import { useEffect } from 'react'
+import { useContext, useEffect } from 'react'
 import { localStorageKey, supportedLocales } from './i18n'
 import { useTranslation } from 'react-i18next'
-import AppContextProvider from './AppContextProvider'
+import AppContextProvider, { AppContext } from './AppContextProvider'
+import NoVacoAccess from './components/User/NoVacoAccess'
+
+const AppMain = ({ inTransition }: { inTransition: boolean }) => {
+  const { accessDenied } = useContext(AppContext)
+  if (inTransition) {
+    return null
+  }
+  return accessDenied ? <NoVacoAccess /> : <Outlet />
+}
 
 const AppLayout = () => {
-  const isAuthenticated = useIsAuthenticated()
-  const { inProgress } = useMsal()
+  const { isAuthenticated, inTransition } = useAuthState()
   const [searchParams] = useSearchParams()
   const langQueryParam = searchParams?.get('lang')
   const { i18n } = useTranslation()
@@ -38,11 +45,13 @@ const AppLayout = () => {
       <AppContextProvider>
         <header>
           <FintrafficNavbar />
-          {isUserInTransition(inProgress) && <div></div>}
-          {isUserInTransition(inProgress) && <RedirectingPage />}
-          {!isUserInTransition(inProgress) && (isAuthenticated ? <VacoAuthenticatedNavbar /> : <VacoLandingNavbar />)}
+          {inTransition && <div></div>}
+          {inTransition && <RedirectingPage />}
+          {!inTransition && (isAuthenticated ? <VacoAuthenticatedNavbar /> : <VacoLandingNavbar />)}
         </header>
-        <main>{!isUserInTransition(inProgress) && <Outlet />}</main>
+        <main>
+          <AppMain inTransition={inTransition} />
+        </main>
         <Footer />
       </AppContextProvider>
     </div>
