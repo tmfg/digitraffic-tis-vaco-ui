@@ -169,10 +169,11 @@ export const useAcquireToken = () => {
   const [accessToken, setAccessToken] = useState<string | null>(null)
 
   useEffect(() => {
+    let ignore = false
     if (ready && isAuthenticated && !accessToken) {
       acquireToken(instance, inProgress).then(
         (tokenResult) => {
-          if (!tokenResult) {
+          if (!tokenResult || ignore) {
             // TODO: At some point, show some error notification
             return
           }
@@ -183,6 +184,9 @@ export const useAcquireToken = () => {
           return Promise.reject(error)
         }
       )
+    }
+    return () => {
+      ignore = true
     }
   }, [accessToken, ready, inProgress, instance, isAuthenticated])
 
