@@ -9,7 +9,7 @@ import { loginRequest, tokenRequest } from '../authConfig'
 import { Bootstrap } from '../types/Bootstrap'
 import { useIsAuthenticated, useMsal } from '@azure/msal-react'
 import { AuthContext } from 'react-oidc-context'
-import { useContext, useEffect, useState } from 'react'
+import { useContext, useEffect, useMemo, useState } from 'react'
 import { getTrivoreUserManager } from '../auth/trivoreConfig'
 
 let bootstrap: Bootstrap
@@ -147,15 +147,20 @@ export type AuthProfile = {
 export const useAuthProfile = (): AuthProfile | undefined => {
   const { instance } = useMsal()
   const oidc = useContext(AuthContext)
+  let found: AuthProfile | undefined
   if (oidc) {
     const profile = oidc.user?.profile
-    if (!profile) {
-      return undefined
-    }
-    return { name: profile.name, username: profile.preferred_username, email: profile.email }
+    found = profile ? { name: profile.name, username: profile.preferred_username, email: profile.email } : undefined
+  } else {
+    const account = instance.getActiveAccount()
+    found = account ? { name: account.name, username: account.username } : undefined
   }
-  const account = instance.getActiveAccount()
-  return account ? { name: account.name, username: account.username } : undefined
+  const present = found !== undefined
+  const name = found?.name
+  const username = found?.username
+  const email = found?.email
+  // The object is stable between renders, because callers list it in effect dependencies.
+  return useMemo(() => (present ? { name, username, email } : undefined), [present, name, username, email])
 }
 
 export const useAcquireToken = () => {
