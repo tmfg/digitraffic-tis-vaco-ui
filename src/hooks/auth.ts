@@ -22,7 +22,7 @@ export const isTrivoreLogin = (): boolean => bootstrap?.authProvider === 'trivor
 /** The signed-in user of the Trivore login, or undefined for a visitor and for an expired session. */
 const getTrivoreUser = async () => {
   const user = await getTrivoreUserManager()?.getUser()
-  return user && !user.expired ? user : undefined
+  return user?.expired === true ? undefined : (user ?? undefined)
 }
 
 /**
@@ -49,7 +49,7 @@ export const acquireToken = async (
   if (!account) {
     // Here could have been an attempt to login,
     // but that (supposedly) should be handled but the <AuthenticatedTemplate> instead
-    return Promise.resolve()
+    return
   }
   return msalInstance
     .acquireTokenSilent(tokenRequest(account, bootstrap.clientId))
@@ -185,6 +185,13 @@ export const useAcquireToken = () => {
       )
     }
   }, [accessToken, ready, inProgress, instance, isAuthenticated])
+
+  useEffect(() => {
+    // A signed-out or expired session must not keep a cached token.
+    if (ready && !isAuthenticated && accessToken) {
+      setAccessToken(null)
+    }
+  }, [accessToken, ready, isAuthenticated])
 
   return [accessToken]
 }

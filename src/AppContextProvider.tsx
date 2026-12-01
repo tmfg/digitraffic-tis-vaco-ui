@@ -22,6 +22,14 @@ const AppContextProvider = ({ children }: AppContextProviderProps) => {
   const [accessDenied, setAccessDenied] = useState(false)
 
   useEffect(() => {
+    if (!accessToken) {
+      setCompanies(undefined)
+      setRoles(undefined)
+      setAccessDenied(false)
+    }
+  }, [accessToken])
+
+  useEffect(() => {
     let ignore = false
     if (accessToken && !ignore && !companies) {
       HttpClient.get('/api/me', getHeaders(accessToken))

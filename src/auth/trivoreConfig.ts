@@ -39,3 +39,25 @@ export const createTrivoreUserManager = (bootstrap: Bootstrap): UserManager => {
 }
 
 export const getTrivoreUserManager = (): UserManager | undefined => userManager
+
+/**
+ * Removes a stored user whose access token has expired. The client has no refresh token, so the user signs in again.
+ * Removing the user makes the OIDC context report the logged-out state.
+ */
+export const removeExpiredUser = async (manager: UserManager): Promise<void> => {
+  const user = await manager.getUser()
+  if (user?.expired === true) {
+    await manager.removeUser()
+  }
+}
+
+/**
+ * Removes the user when the access token expires while the page is open. Returns a function that stops the watch.
+ */
+export const watchAccessTokenExpiry = (manager: UserManager): (() => void) => {
+  const onExpired = () => {
+    manager.removeUser().catch((error) => console.error(error))
+  }
+  manager.events.addAccessTokenExpired(onExpired)
+  return () => manager.events.removeAccessTokenExpired(onExpired)
+}
