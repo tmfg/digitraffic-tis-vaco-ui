@@ -8,10 +8,10 @@ let userManager: UserManager | undefined
 /**
  * Address of the UI, which is the redirect and post-logout address registered for the Trivore client.
  */
-export const trivoreBaseUrl = (bootstrap: Bootstrap): string =>
-  bootstrap.environment === Environment.Local
-    ? 'http://localhost:5173' + import.meta.env.BASE_URL
-    : bootstrap.baseUrl + import.meta.env.BASE_URL + '/'
+export const trivoreBaseUrl = (bootstrap: Bootstrap): string => {
+  const origin = bootstrap.environment === Environment.Local ? 'http://localhost:5173' : bootstrap.baseUrl
+  return origin + import.meta.env.BASE_URL.replace(/\/+$/, '') + '/'
+}
 
 /**
  * OIDC authorization code flow with PKCE. The client has no refresh token, so there is no silent renew.
