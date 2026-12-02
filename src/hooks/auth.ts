@@ -11,6 +11,7 @@ import { useIsAuthenticated, useMsal } from '@azure/msal-react'
 import { AuthContext } from 'react-oidc-context'
 import { useContext, useEffect, useMemo, useState } from 'react'
 import { getTrivoreUserManager } from '../auth/trivoreConfig'
+import { currentRoute } from '../auth/returnPath'
 
 let bootstrap: Bootstrap
 export function initializeBootstrap(b: Bootstrap) {
@@ -71,7 +72,7 @@ export const acquireToken = async (
 /* istanbul ignore next 56 -- @preserve */
 export const login = (msalInstance: IPublicClientApplication) => {
   if (isTrivoreLogin()) {
-    return getTrivoreUserManager()?.signinRedirect()
+    return getTrivoreUserManager()?.signinRedirect({ state: currentRoute() })
   }
   return msalInstance.loginRedirect(loginRequest(bootstrap.clientId))
 }

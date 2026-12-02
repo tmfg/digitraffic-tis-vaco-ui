@@ -1,15 +1,12 @@
 import React, { useEffect, useState } from 'react'
 import { AuthProvider } from 'react-oidc-context'
 import { Bootstrap } from '../types/Bootstrap'
+import { restoreRoute } from './returnPath'
 import { createTrivoreUserManager, removeExpiredUser, watchAccessTokenExpiry } from './trivoreConfig'
 
 type Props = {
   bootstrap: Bootstrap
   children: React.ReactNode
-}
-
-const clearAuthParams = () => {
-  window.history.replaceState({}, document.title, window.location.pathname)
 }
 
 const TrivoreAuthProvider = ({ bootstrap, children }: Props) => {
@@ -21,7 +18,7 @@ const TrivoreAuthProvider = ({ bootstrap, children }: Props) => {
   }, [userManager])
 
   return (
-    <AuthProvider userManager={userManager} onSigninCallback={clearAuthParams}>
+    <AuthProvider userManager={userManager} onSigninCallback={restoreRoute}>
       {children}
     </AuthProvider>
   )
