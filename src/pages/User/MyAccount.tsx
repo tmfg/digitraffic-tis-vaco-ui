@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import AuthRequiredPage from '../Error/AuthRequiredPage'
-import { AuthenticatedTemplate, UnauthenticatedTemplate } from '@azure/msal-react'
+import { AuthenticatedTemplate, UnauthenticatedTemplate } from '../../auth/AuthTemplates'
 import UserInfo from '../../components/User/UserInfo'
 import ServiceInfo from '../../components/User/ServiceInfo'
 

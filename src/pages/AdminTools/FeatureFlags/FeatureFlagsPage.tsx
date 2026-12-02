@@ -1,4 +1,4 @@
-import { AuthenticatedTemplate, UnauthenticatedTemplate } from "@azure/msal-react";
+import { AuthenticatedTemplate, UnauthenticatedTemplate } from "../../../auth/AuthTemplates";
 import AuthRequiredPage from "../../Error/AuthRequiredPage.tsx";
 import { useAdminRightsCheck } from "../hooks.ts";
 import { useParams } from "react-router-dom";

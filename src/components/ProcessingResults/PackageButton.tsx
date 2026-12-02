@@ -1,9 +1,9 @@
 import { FdsButtonComponent } from '../fds/FdsButtonComponent'
-import { acquireToken } from '../../hooks/auth'
+import { acquireToken, useAuthState } from '../../hooks/auth'
 import { getHeaders, HttpClient } from '../../HttpClient'
 import { downloadFile } from '../../util/download'
 import { PackageResource } from '../../types/Package'
-import { useIsAuthenticated, useMsal } from '@azure/msal-react'
+import { useMsal } from '@azure/msal-react'
 import { useTranslation } from 'react-i18next'
 import { FdsButtonVariant } from '../../../coreui-components/src/fds-button'
 
@@ -13,7 +13,7 @@ interface PackageButtonProps {
 
 const PackageButton = ({ entryPackage }: PackageButtonProps) => {
   const { instance, inProgress } = useMsal()
-  const isAuthenticated = useIsAuthenticated()
+  const { isAuthenticated } = useAuthState()
   const { t, i18n } = useTranslation()
 
   const download = (token: string | null) => {

@@ -13,6 +13,7 @@ import axios from 'axios'
 import React, { createContext, useEffect, useState } from 'react'
 import { initI18n } from './i18n'
 import { initializeBootstrap } from './hooks/auth'
+import TrivoreAuthProvider from './auth/TrivoreAuthProvider'
 
 const BOOTSTRAP_PATH = '/api/ui/bootstrap'
 
@@ -61,6 +62,9 @@ const EnvironmentProvider = ({ children }: Props) => {
     const fetchBootstrap = async () => {
       await getBootstrap()
         .then((data: Bootstrap) => {
+          // The clients read the bootstrap before the children render, so set it before the state change.
+          initializeHttpClient(data)
+          initializeBootstrap(data)
           setBootstrap(data)
         })
         .catch((error) => {
@@ -71,9 +75,7 @@ const EnvironmentProvider = ({ children }: Props) => {
   }, [])
 
   useEffect(() => {
-    if (!msalInstance && bootstrap) {
-      initializeHttpClient(bootstrap)
-      initializeBootstrap(bootstrap)
+    if (!msalInstance && bootstrap && bootstrap.authProvider !== 'trivore') {
       initializeMsal(bootstrap).catch((error) =>
         console.error('Error while initializing PublicClientApplication', error)
       )
@@ -84,7 +86,16 @@ const EnvironmentProvider = ({ children }: Props) => {
     initI18n().catch((err) => console.error('Failed to initialize i18n', err))
   }, [])
 
+  if (bootstrap?.authProvider === 'trivore') {
+    return (
+      <EnvironmentContext.Provider value={bootstrap}>
+        <TrivoreAuthProvider bootstrap={bootstrap}>{children}</TrivoreAuthProvider>
+      </EnvironmentContext.Provider>
+    )
+  }
+
   return (
+
     <>
       {msalInstance && (
         <EnvironmentContext.Provider value={bootstrap}>
