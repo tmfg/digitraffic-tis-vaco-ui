@@ -1,5 +1,6 @@
 import { useContext, useEffect, useState } from 'react'
-import { Company, MeResource } from '../../types/Company'
+import { Company } from '../../types/Company'
+import { MeResource } from '../../types/Me'
 import { useAcquireToken, useAuthProfile } from '../../hooks/auth'
 import { AppContext } from '../../AppContextProvider'
 import { getHeaders, HttpClient } from '../../HttpClient'

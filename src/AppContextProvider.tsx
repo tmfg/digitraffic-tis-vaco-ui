@@ -1,5 +1,6 @@
 import React, { useState, createContext, useEffect, useMemo } from 'react'
-import { Company, MeResource } from './types/Company'
+import { Company } from './types/Company'
+import { MeResource } from './types/Me'
 import { isTrivoreLogin, useAcquireToken } from './hooks/auth'
 import { getHeaders, HttpClient } from './HttpClient'
 import axios from 'axios'
