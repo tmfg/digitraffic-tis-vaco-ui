@@ -10,7 +10,11 @@ let userManager: UserManager | undefined
  */
 export const trivoreBaseUrl = (bootstrap: Bootstrap): string => {
   const origin = bootstrap.environment === Environment.Local ? 'http://localhost:5173' : bootstrap.baseUrl
-  return origin + import.meta.env.BASE_URL.replace(/\/+$/, '') + '/'
+  let basePath = import.meta.env.BASE_URL
+  while (basePath.endsWith('/')) {
+    basePath = basePath.slice(0, -1)
+  }
+  return origin + basePath + '/'
 }
 
 /**

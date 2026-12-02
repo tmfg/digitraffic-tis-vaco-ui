@@ -1,4 +1,4 @@
-import React, { useState, createContext, useEffect } from 'react'
+import React, { useState, createContext, useEffect, useMemo } from 'react'
 import { Company, CompaniesResource } from './types/Company'
 import { isTrivoreLogin, useAcquireToken } from './hooks/auth'
 import { getHeaders, HttpClient } from './HttpClient'
@@ -55,7 +55,9 @@ const AppContextProvider = ({ children }: AppContextProviderProps) => {
     }
   }, [accessToken, companies])
 
-  return <AppContext.Provider value={{ companies, roles, accessDenied }}>{children}</AppContext.Provider>
+  const value = useMemo(() => ({ companies, roles, accessDenied }), [companies, roles, accessDenied])
+
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>
 }
 
 export default AppContextProvider
