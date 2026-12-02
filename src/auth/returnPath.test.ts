@@ -27,7 +27,7 @@ describe('route after Trivore login', () => {
     expect(popped).toBe(1)
   })
 
-  it.each([['//evil.example'], ['https://evil.example'], ['/\\evil.example'], ['/\t/evil.example'], [42], [undefined], [null]])(
+  it.each([['//evil.example'], ['https://evil.example'], [String.raw`/\evil.example`], ['/\t/evil.example'], [42], [undefined], [null]])(
     'falls back to the path without auth params for the unsafe state %s',
     (state) => {
       window.history.replaceState({}, '', '/data/results?code=abc&state=xyz')

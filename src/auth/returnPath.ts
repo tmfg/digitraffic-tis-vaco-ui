@@ -10,7 +10,7 @@ export const currentRoute = (): string => window.location.pathname + window.loca
  * A route starts with a single slash. The resolved address must keep the origin of the page.
  */
 const toSafeRoute = (value: unknown): string | undefined => {
-  if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//') || value.startsWith('/\\')) {
+  if (typeof value !== 'string' || !value.startsWith('/') || /^\/[/\\]/.test(value)) {
     return undefined
   }
   const resolved = new URL(value, window.location.origin)
