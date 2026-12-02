@@ -1,5 +1,5 @@
 import React, { useState, createContext, useEffect, useMemo } from 'react'
-import { Company, CompaniesResource } from './types/Company'
+import { Company, MeResource } from './types/Company'
 import { isTrivoreLogin, useAcquireToken } from './hooks/auth'
 import { getHeaders, HttpClient } from './HttpClient'
 import axios from 'axios'
@@ -34,7 +34,7 @@ const AppContextProvider = ({ children }: AppContextProviderProps) => {
     if (accessToken && !ignore && !companies) {
       HttpClient.get('/api/me', getHeaders(accessToken))
         .then((response) => {
-          const responseData: CompaniesResource = response.data as CompaniesResource
+          const responseData: MeResource = response.data as MeResource
           if (responseData) {
             setCompanies(responseData.data.companies)
             setRoles(responseData.data.roles ?? [])

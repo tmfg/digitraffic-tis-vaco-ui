@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from 'react'
-import { Company, CompaniesResource } from '../../types/Company'
+import { Company, MeResource } from '../../types/Company'
 import { useAcquireToken, useAuthProfile } from '../../hooks/auth'
 import { AppContext } from '../../AppContextProvider'
 import { getHeaders, HttpClient } from '../../HttpClient'
@@ -25,7 +25,7 @@ const UserInfo = () => {
     if (accessToken && !ignore) {
       HttpClient.get('/api/me', getHeaders(accessToken)).then(
         (response) => {
-          const responseData: CompaniesResource = response.data as CompaniesResource
+          const responseData: MeResource = response.data as MeResource
           if (responseData) {
             const companiesData: Company[] = responseData.data.companies
             setCompanies(companiesData)

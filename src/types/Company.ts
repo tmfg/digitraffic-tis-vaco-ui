@@ -15,7 +15,7 @@ export interface Company {
   roles: string[]
 }
 
-export interface CompaniesResource {
+export interface MeResource {
   data: {
     companies: Company[]
     roles?: string[]
