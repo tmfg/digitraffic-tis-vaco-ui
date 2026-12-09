@@ -9,7 +9,7 @@ RUN mkdir -p sbom && GITHUB_SHA=${GITHUB_SHA} npm run sbom
 
 RUN npm run build
 
-FROM nginx:1.31.9-alpine@sha256:90b6bd2aec278b16b98221d64deb1d6d35d164567f507ab0716e6053878315aa
+FROM nginx:1.31.9-alpine@sha256:fb4658584bd9a916ffb6f6e365f97c25cfdb2923801f551ea08356e695f14ff7
 COPY --from=build /app/dist /var/www/html/ui
 
 # Embed SBOM
