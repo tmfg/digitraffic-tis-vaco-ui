@@ -349,7 +349,11 @@ export const en = {
     username: 'Username',
     email: 'Email',
     roles: 'Roles',
-    companies: 'Companies'
+    companies: 'Companies',
+    noAccess: {
+      title: 'No access to VACO',
+      description: 'Your account has no access to VACO. Contact your administrator, or log out and use another account.'
+    }
   },
   service: {
     buildInfo: 'Build'

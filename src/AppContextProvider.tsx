@@ -1,12 +1,15 @@
-import React, { useState, createContext, useEffect } from 'react'
-import { Company, CompaniesResource } from './types/Company'
-import { useAcquireToken } from './hooks/auth'
+import React, { useState, createContext, useEffect, useMemo } from 'react'
+import { Company } from './types/Company'
+import { MeResource } from './types/Me'
+import { isTrivoreLogin, useAcquireToken } from './hooks/auth'
 import { getHeaders, HttpClient } from './HttpClient'
-import { parseJwt } from './util/jwt'
+import axios from 'axios'
 
 export type AppContextType = {
   companies: Company[] | undefined
   roles: string[] | undefined
+  /** True when the backend rejected a signed-in Trivore user with 401. */
+  accessDenied?: boolean
 }
 export const AppContext = createContext<AppContextType>({ companies: undefined, roles: undefined })
 interface AppContextProviderProps {
@@ -17,16 +20,25 @@ const AppContextProvider = ({ children }: AppContextProviderProps) => {
   const [accessToken] = useAcquireToken()
   const [companies, setCompanies] = useState<Company[] | undefined>(undefined)
   const [roles, setRoles] = useState<string[] | undefined>(undefined)
+  const [accessDenied, setAccessDenied] = useState(false)
+
+  useEffect(() => {
+    if (!accessToken) {
+      setCompanies(undefined)
+      setRoles(undefined)
+      setAccessDenied(false)
+    }
+  }, [accessToken])
 
   useEffect(() => {
     let ignore = false
     if (accessToken && !ignore && !companies) {
       HttpClient.get('/api/me', getHeaders(accessToken))
         .then((response) => {
-          const responseData: CompaniesResource = response.data as CompaniesResource
+          const responseData: MeResource = response.data as MeResource
           if (responseData) {
-            const companiesData: Company[] = responseData.data.companies
-            setCompanies(companiesData)
+            setCompanies(responseData.data.companies)
+            setRoles(responseData.data.roles ?? [])
           }
         })
         .catch((error) => {
@@ -34,6 +46,8 @@ const AppContextProvider = ({ children }: AppContextProviderProps) => {
           console.error('Failed to fetch /me data', error)
           if (!ignore) {
             setCompanies([])
+            setRoles([])
+            setAccessDenied(isTrivoreLogin() && axios.isAxiosError(error) && error.response?.status === 401)
           }
         })
     }
@@ -42,14 +56,9 @@ const AppContextProvider = ({ children }: AppContextProviderProps) => {
     }
   }, [accessToken, companies])
 
-  useEffect(() => {
-    if (accessToken && !roles) {
-      const jwtObject = parseJwt(accessToken)
-      setRoles(jwtObject?.roles || [])
-    }
-  }, [accessToken, roles])
+  const value = useMemo(() => ({ companies, roles, accessDenied }), [companies, roles, accessDenied])
 
-  return <AppContext.Provider value={{ companies, roles }}>{children}</AppContext.Provider>
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>
 }
 
 export default AppContextProvider

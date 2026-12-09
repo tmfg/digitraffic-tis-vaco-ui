@@ -1,4 +1,4 @@
-import { useIsAuthenticated } from '@azure/msal-react'
+import { useAuthState } from '../../hooks/auth'
 import { Shortcut } from '../../components/Shortcut/types'
 import ShortcutPanel from '../../components/Shortcut/ShortcutPanel'
 import TestDataSvg from '../../assets/svg/test_data.svg'
@@ -10,7 +10,7 @@ import { rolesContainVacoAdmin, rolesContainVacoCompanyAdmin } from '../../util/
 import { AppContext, AppContextType } from '../../AppContextProvider'
 
 const HomePage = () => {
-  const isAuthenticated = useIsAuthenticated()
+  const { isAuthenticated } = useAuthState()
   const { t } = useTranslation()
   const appContext: AppContextType = useContext(AppContext)
   const [hasAdminRole, setHasAdminRole] = useState<boolean | undefined>(undefined)

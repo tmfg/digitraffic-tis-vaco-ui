@@ -1,4 +1,4 @@
-import { AuthenticatedTemplate, UnauthenticatedTemplate } from '@azure/msal-react'
+import { AuthenticatedTemplate, UnauthenticatedTemplate } from '../../../auth/AuthTemplates'
 import { useAcquireToken } from '../../../hooks/auth'
 import AdminRoleRequiredPage from '../../Error/AdminRoleRequiredPage'
 import AuthRequiredPage from '../../Error/AuthRequiredPage'

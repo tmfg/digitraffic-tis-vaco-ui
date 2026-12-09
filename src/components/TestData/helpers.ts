@@ -1,5 +1,5 @@
 import { Map } from '../../types/Map'
-import { acquireToken } from '../../hooks/auth'
+import { acquireToken, hasSession } from '../../hooks/auth'
 import { EntryRequest } from './types'
 import { getHeaders, HttpClient } from '../../HttpClient'
 import { EntryResource } from '../../types/EntryResource'
@@ -19,7 +19,7 @@ export const submitData = async (
   rules: RulesetResource[]
 ) => {
   // A visitor has no account and needs no token, because the endpoint is open.
-  const tokenResult = instance.getActiveAccount() ? await acquireToken(instance, inProgress) : undefined
+  const tokenResult = (await hasSession(instance)) ? await acquireToken(instance, inProgress) : undefined
   const selectedRules = rules.filter((rule) => formData['rule-' + rule.data.identifyingName])
   const errors = validateFormData(formData, translate, selectedRules)
   if (Object.keys(errors).length > 0) {

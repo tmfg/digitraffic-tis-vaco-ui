@@ -15,12 +15,6 @@ export interface Company {
   roles: string[]
 }
 
-export interface CompaniesResource {
-  data: {
-    companies: Company[]
-  }
-}
-
 export interface CompanyResource {
   data: Company
 }
