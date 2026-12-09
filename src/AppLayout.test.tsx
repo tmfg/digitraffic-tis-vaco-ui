@@ -21,6 +21,10 @@ vi.mock('./components/Navigation/FintrafficNavbar', () => ({ default: () => null
 vi.mock('./components/Navigation/vaco/VacoAuthenticatedNavbar', () => ({ default: () => null }))
 vi.mock('./components/Navigation/vaco/VacoLandingNavbar', () => ({ default: () => null }))
 vi.mock('./components/Footer/Footer', () => ({ default: () => null }))
+vi.mock(
+  './components/fds/FdsButtonComponent',
+  async () => (await import('./test/unit/mocks/fdsComponents')).fdsComponentMocks.button
+)
 
 const renderLayout = async (authProvider: AuthProviderName) => {
   initializeBootstrap({ ...bootstrapParams, authProvider })
