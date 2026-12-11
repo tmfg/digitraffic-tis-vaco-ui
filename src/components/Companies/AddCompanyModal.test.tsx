@@ -29,7 +29,7 @@ vi.mock(
 )
 
 const COMPANIES_URL = 'http://localhost:8080/api/ui/admin/companies'
-const t = (key: string, options?: Record<string, string>) => i18next.t(key, options)
+const t = (key: string, options: Record<string, string> = {}) => i18next.t(key, options)
 
 describe('AddCompanyModal', () => {
   const close = vi.fn()
