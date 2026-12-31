@@ -180,7 +180,8 @@ export const fi = {
       tasks: {
         prepare: {
           download: 'Syötetietojen lataus',
-          stopsAndQuays: 'Pysäkit ja laiturit'
+          stopsAndQuays: 'Pysäkit ja laiturit',
+          ssimSupplementaryData: 'Täydentävät tiedot'
         }
       },
       reportStats: {

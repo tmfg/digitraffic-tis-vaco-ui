@@ -179,7 +179,8 @@ export const sv = {
       tasks: {
         prepare: {
           download: 'Nedladdning av indata',
-          stopsAndQuays: 'Stopp och kajer'
+          stopsAndQuays: 'Stopp och kajer',
+          ssimSupplementaryData: 'Kompletterande data'
         }
       },
       reportStats: {
@@ -388,7 +389,8 @@ export const sv = {
       add: {
         button: 'Lägg till företag',
         title: 'Lägg till ett nytt företag',
-        invalidBusinessId: 'Företags-id ska ha formen 1234567-8, och den sista siffran ska vara en giltig kontrollsiffra'
+        invalidBusinessId:
+          'Företags-id ska ha formen 1234567-8, och den sista siffran ska vara en giltig kontrollsiffra'
       }
     },
     featureFlags: {

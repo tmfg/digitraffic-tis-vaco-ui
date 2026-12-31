@@ -179,7 +179,8 @@ export const en = {
       tasks: {
         prepare: {
           download: 'Feed data download',
-          stopsAndQuays: 'Stops and quays'
+          stopsAndQuays: 'Stops and quays',
+          ssimSupplementaryData: "Supplementary data"
         }
       },
       reportStats: {
